@@ -25,6 +25,10 @@ compose.desktop {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "ru.omgtu.kolokhmatov.rapcatalog"
             packageVersion = "1.0.0"
+            // Урезанный JRE дистрибутива собирается без модулей, которых нет в
+            // списке: без java.net.http Ktor падал при первом запросе. Список —
+            // из ./gradlew :desktopApp:suggestRuntimeModules.
+            modules("java.instrument", "java.management", "java.net.http", "jdk.unsupported")
         }
     }
 }
@@ -42,5 +46,11 @@ tasks.withType<JavaExec>().configureEach {
     val locale = providers.gradleProperty("locale").orNull
     if (locale != null) {
         doFirst { jvmArgs("-Duser.language=$locale", "-Duser.country=") }
+    }
+    // Запуск с чистого листа, не трогая сохранённое в каталоге пользователя:
+    //   ./gradlew :desktopApp:run -PdataDir=/tmp/rap-catalog
+    val dataDir = providers.gradleProperty("dataDir").orNull
+    if (dataDir != null) {
+        doFirst { jvmArgs("-Drapcatalog.dataDir=$dataDir") }
     }
 }
