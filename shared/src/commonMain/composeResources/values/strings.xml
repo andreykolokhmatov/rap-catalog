@@ -12,6 +12,17 @@
     <string name="list_empty">Ничего не найдено</string>
     <string name="list_found">Найдено: %1$s</string>
 
+    <string name="tab_catalog">Каталог</string>
+    <string name="tab_favorites">Избранное · %1$s</string>
+    <string name="favorites_empty">Здесь пока пусто. Откройте исполнителя и нажмите на сердце — он появится здесь и будет доступен без сети</string>
+    <string name="favorites_not_found">В избранном таких нет</string>
+    <string name="action_add_favorite">Добавить в избранное</string>
+    <string name="action_remove_favorite">Убрать из избранного</string>
+    <string name="in_favorites">В избранном</string>
+    <string name="offline_list">Нет сети — показан каталог, сохранённый в прошлый раз</string>
+    <string name="offline_detail">Нет сети — карточка сохранена в прошлый раз</string>
+    <string name="detail_placeholder">Выберите исполнителя слева</string>
+
     <string name="loading">Загрузка</string>
     <string name="action_retry">Повторить</string>
     <string name="error_connection">Нет связи с сервером. Проверьте интернет и попробуйте ещё раз</string>

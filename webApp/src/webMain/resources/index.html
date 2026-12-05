@@ -15,6 +15,18 @@
                               repeatCount="indefinite"/>
         </circle>
     </svg>
+    <script type="application/javascript">
+        // Compose Resources в браузере выбирают язык по navigator.languages, а его
+        // нельзя задать — только переопределить геттер. Приложение кладёт выбранный
+        // язык в window.__customLocale, пока его нет — отвечает браузер.
+        const languages = Object.getOwnPropertyDescriptor(Navigator.prototype, "languages");
+        Object.defineProperty(Navigator.prototype, "languages", {
+            ...languages,
+            get() {
+                return window.__customLocale ? [window.__customLocale] : languages.get.call(this);
+            },
+        });
+    </script>
     <script type="application/javascript" src="webApp.js"></script>
 </body>
 </html>

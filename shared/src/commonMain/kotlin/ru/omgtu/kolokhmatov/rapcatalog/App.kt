@@ -17,6 +17,8 @@ import coil3.ImageLoader
 import coil3.compose.setSingletonImageLoaderFactory
 import coil3.network.ktor3.KtorNetworkFetcherFactory
 import ru.omgtu.kolokhmatov.rapcatalog.data.DataModule
+import ru.omgtu.kolokhmatov.rapcatalog.data.storage.imageDiskCache
+import ru.omgtu.kolokhmatov.rapcatalog.data.storage.rememberKeyValueStore
 import ru.omgtu.kolokhmatov.rapcatalog.ui.detail.ArtistDetailViewModelFactory
 import ru.omgtu.kolokhmatov.rapcatalog.ui.list.ArtistListViewModelFactory
 import ru.omgtu.kolokhmatov.rapcatalog.resources.Res
@@ -35,27 +37,38 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun App() {
-    val data = remember { DataModule() }
-    // Фото грузит Coil через тот же HttpClient с движком своего таргета.
-    // Кэш только в памяти: на диск в этой вехе ничего не пишется.
+    val settingsStore = rememberKeyValueStore("settings")
+    val cacheStore = rememberKeyValueStore("cache")
+    val data = remember { DataModule(settingsStore, cacheStore) }
+    val settings = data.settings
+    // Фото грузит Coil через тот же HttpClient с движком своего таргета
+    // и складывает на диск, чтобы без сети у карточек остались фото.
     setSingletonImageLoaderFactory { context ->
         ImageLoader.Builder(context)
             .components { add(KtorNetworkFetcherFactory(httpClient = { data.httpClient })) }
-            .diskCache(null)
+            .imageDiskCache(context)
             .build()
     }
 
-    var darkTheme by remember { mutableStateOf(true) }
-    var language by remember { mutableStateOf(AppLanguage.RU) }
+    // Тема и язык — с прошлого запуска; в первый раз — тёмная и русский, как в В1.
+    var darkTheme by remember { mutableStateOf(settings.darkTheme ?: true) }
+    var language by remember {
+        mutableStateOf(AppLanguage.entries.firstOrNull { it.code == settings.language } ?: AppLanguage.RU)
+    }
 
     AppTheme(darkTheme) {
         AppLocale(language) {
-            val navigator = remember { Navigator() }
+            // Карточки, открытые в прошлый раз, снова поверх списка.
+            val navigator = remember {
+                Navigator(settings.openArtists, onChange = { settings.openArtists = it })
+            }
 
-            val listViewModelFactory =
-                remember { ArtistListViewModelFactory(navigator, data.artistRepository) }
-            val detailViewModelFactory =
-                remember { ArtistDetailViewModelFactory(navigator, data.artistRepository) }
+            val listViewModelFactory = remember {
+                ArtistListViewModelFactory(navigator, data.artistRepository, data.favorites, settings)
+            }
+            val detailViewModelFactory = remember {
+                ArtistDetailViewModelFactory(navigator, data.artistRepository, data.favorites)
+            }
 
             val navStack = navigator.navStack.collectAsStateWithLifecycle()
             val canGoBack by remember { derivedStateOf { navStack.value.size > 1 } }
@@ -67,7 +80,10 @@ fun App() {
                 onBack = navigator::back.takeIf { canGoBack },
                 actions = {
                     IconButton(
-                        onClick = { language = language.next() },
+                        onClick = {
+                            language = language.next()
+                            settings.language = language.code
+                        },
                         modifier = Modifier.semantics { contentDescription = languageLabel },
                     ) {
                         LanguageFrame {
@@ -78,7 +94,10 @@ fun App() {
                         }
                     }
                     IconButton(
-                        onClick = { darkTheme = !darkTheme },
+                        onClick = {
+                            darkTheme = !darkTheme
+                            settings.darkTheme = darkTheme
+                        },
                         modifier = Modifier.semantics { contentDescription = themeLabel },
                     ) {
                         ThemeIcon(darkTheme = darkTheme)

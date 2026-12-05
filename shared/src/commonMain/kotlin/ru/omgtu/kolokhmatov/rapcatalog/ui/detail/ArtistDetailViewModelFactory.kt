@@ -5,12 +5,14 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.MutableCreationExtras
 import ru.omgtu.kolokhmatov.rapcatalog.domain.ArtistRepository
+import ru.omgtu.kolokhmatov.rapcatalog.domain.FavoritesRepository
 import ru.omgtu.kolokhmatov.rapcatalog.ui.navigation.Navigator
 import kotlin.reflect.KClass
 
 class ArtistDetailViewModelFactory(
     private val navigator: Navigator,
     private val repository: ArtistRepository,
+    private val favorites: FavoritesRepository,
 ) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: KClass<T>, extras: CreationExtras): T {
         val id = requireNotNull(extras[ARTIST_ID_KEY]) {
@@ -20,6 +22,7 @@ class ArtistDetailViewModelFactory(
         return ArtistDetailViewModel(
             navigator = navigator,
             repository = repository,
+            favorites = favorites,
             id = id,
         ) as T
     }
