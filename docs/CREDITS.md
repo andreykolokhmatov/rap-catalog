@@ -25,6 +25,7 @@
 
 ## Иконки
 
-Векторные иконки `ic_arrow_back`, `ic_chevron_right`, `ic_search`, `ic_close` в
+Векторные иконки `ic_arrow_back`, `ic_chevron_right`, `ic_search`, `ic_close`,
+`ic_favorite`, `ic_favorite_border`, `ic_cloud_off` в
 `shared/src/commonMain/composeResources/drawable` — контуры из
 [Material Icons](https://github.com/google/material-design-icons) (Google, Apache License 2.0).
