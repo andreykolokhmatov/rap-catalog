@@ -11,13 +11,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -32,9 +35,13 @@ import ru.omgtu.kolokhmatov.rapcatalog.domain.Alias
 import ru.omgtu.kolokhmatov.rapcatalog.domain.Artist
 import ru.omgtu.kolokhmatov.rapcatalog.domain.ArtistType
 import ru.omgtu.kolokhmatov.rapcatalog.resources.Res
+import ru.omgtu.kolokhmatov.rapcatalog.resources.action_add_favorite
+import ru.omgtu.kolokhmatov.rapcatalog.resources.action_remove_favorite
 import ru.omgtu.kolokhmatov.rapcatalog.resources.alias_primary
 import ru.omgtu.kolokhmatov.rapcatalog.resources.detail_not_found
 import ru.omgtu.kolokhmatov.rapcatalog.resources.ic_chevron_right
+import ru.omgtu.kolokhmatov.rapcatalog.resources.ic_favorite
+import ru.omgtu.kolokhmatov.rapcatalog.resources.ic_favorite_border
 import ru.omgtu.kolokhmatov.rapcatalog.resources.label_born
 import ru.omgtu.kolokhmatov.rapcatalog.resources.label_country
 import ru.omgtu.kolokhmatov.rapcatalog.resources.label_group_range
@@ -42,6 +49,7 @@ import ru.omgtu.kolokhmatov.rapcatalog.resources.label_group_since
 import ru.omgtu.kolokhmatov.rapcatalog.resources.label_lifespan
 import ru.omgtu.kolokhmatov.rapcatalog.resources.label_origin
 import ru.omgtu.kolokhmatov.rapcatalog.resources.label_origin_short
+import ru.omgtu.kolokhmatov.rapcatalog.resources.offline_detail
 import ru.omgtu.kolokhmatov.rapcatalog.resources.section_about
 import ru.omgtu.kolokhmatov.rapcatalog.resources.section_aliases
 import ru.omgtu.kolokhmatov.rapcatalog.resources.section_related
@@ -54,6 +62,7 @@ import ru.omgtu.kolokhmatov.rapcatalog.ui.components.ArtistAvatar
 import ru.omgtu.kolokhmatov.rapcatalog.ui.components.CardSurface
 import ru.omgtu.kolokhmatov.rapcatalog.ui.components.ErrorMessage
 import ru.omgtu.kolokhmatov.rapcatalog.ui.components.LoadingIndicator
+import ru.omgtu.kolokhmatov.rapcatalog.ui.components.OfflineBanner
 import ru.omgtu.kolokhmatov.rapcatalog.ui.components.GenreChip
 import ru.omgtu.kolokhmatov.rapcatalog.ui.components.Section
 import ru.omgtu.kolokhmatov.rapcatalog.ui.components.TagBar
@@ -78,7 +87,7 @@ fun ArtistDetailScreen(
             modifier = modifier.fillMaxSize(),
         )
         is ArtistDetailState.Loaded -> ArtistDetail(
-            artist = state.artist,
+            state = state,
             onIntent = onIntent,
             modifier = modifier,
         )
@@ -99,10 +108,11 @@ private fun NotFound(modifier: Modifier = Modifier) {
 
 @Composable
 private fun ArtistDetail(
-    artist: Artist,
+    state: ArtistDetailState.Loaded,
     onIntent: (ArtistDetailIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val artist = state.artist
     val language = LocalAppLanguage.current
     Column(
         modifier = modifier
@@ -110,7 +120,11 @@ private fun ArtistDetail(
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(28.dp),
     ) {
-        Header(artist)
+        Header(
+            artist = artist,
+            favorite = state.favorite,
+            onFavoriteClick = { onIntent(ArtistDetailIntent.FavoriteToggled) },
+        )
 
         Column(
             modifier = Modifier
@@ -119,6 +133,14 @@ private fun ArtistDetail(
                 .padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(28.dp),
         ) {
+            if (state.offline) {
+                OfflineBanner(
+                    message = Res.string.offline_detail,
+                    onRetry = { onIntent(ArtistDetailIntent.Retry) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+
             Facts(artist)
 
             val biography = when {
@@ -218,7 +240,7 @@ private fun ArtistDetail(
 }
 
 @Composable
-private fun Header(artist: Artist) {
+private fun Header(artist: Artist, favorite: Boolean, onFavoriteClick: () -> Unit) {
     val accent = artist.genres.firstOrNull()
         ?.let(::genreColor)
         ?: MaterialTheme.colorScheme.primary
@@ -258,7 +280,26 @@ private fun Header(artist: Artist) {
             ) {
                 artist.genres.forEach { GenreChip(it) }
             }
+            FavoriteButton(favorite = favorite, onClick = onFavoriteClick)
         }
+    }
+}
+
+@Composable
+private fun FavoriteButton(favorite: Boolean, onClick: () -> Unit) {
+    FilledTonalButton(onClick = onClick) {
+        Icon(
+            painterResource(if (favorite) Res.drawable.ic_favorite else Res.drawable.ic_favorite_border),
+            contentDescription = null,
+            tint = if (favorite) MaterialTheme.colorScheme.error else LocalContentColor.current,
+            modifier = Modifier.size(18.dp),
+        )
+        Text(
+            text = stringResource(
+                if (favorite) Res.string.action_remove_favorite else Res.string.action_add_favorite,
+            ),
+            modifier = Modifier.padding(start = 8.dp),
+        )
     }
 }
 

@@ -33,10 +33,10 @@ internal class NetworkArtistRepository(
     private val musicBrainz: MusicBrainzApi,
     private val wiki: WikiApi,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
-) : ArtistRepository {
+) : ArtistSource {
 
     // Кэш карточек в памяти сессии: «назад» и повторный переход на артиста
-    // не ждут лимита MusicBrainz. На диск ничего не пишется.
+    // не ждут лимита MusicBrainz. На диск карточки сохраняет CachingArtistRepository.
     private val details = mutableMapOf<String, Artist>()
     private val detailsLock = Mutex()
 

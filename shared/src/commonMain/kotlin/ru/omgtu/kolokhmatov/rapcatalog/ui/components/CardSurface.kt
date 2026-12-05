@@ -21,6 +21,8 @@ import androidx.compose.ui.unit.dp
 fun CardSurface(
     onClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    // Открыта во второй панели рядом со списком.
+    selected: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -36,7 +38,7 @@ fun CardSurface(
         },
     )
     val border = when {
-        focused -> BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
+        focused || selected -> BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
         hovered -> BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
         else -> null
     }

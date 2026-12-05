@@ -5,11 +5,20 @@ import ru.omgtu.kolokhmatov.rapcatalog.domain.Artist
 import ru.omgtu.kolokhmatov.rapcatalog.ui.ErrorReason
 
 // Строка поиска меняется сразу при вводе, содержимое — когда придёт ответ.
+// Избранное ищется по той же строке, но у себя, без сети.
 @Immutable
 data class ArtistListState(
     val query: String = "",
+    val tab: ListTab = ListTab.CATALOG,
     val content: ArtistListContent = ArtistListContent.Loading,
+    // Избранное, отфильтрованное строкой поиска.
+    val favorites: List<Artist> = emptyList(),
+    // Всё избранное: для счётчика на вкладке и отметок на карточках каталога.
+    val favoriteIds: Set<String> = emptySet(),
 )
+
+@Immutable
+enum class ListTab { CATALOG, FAVORITES }
 
 @Immutable
 sealed interface ArtistListContent {
@@ -29,6 +38,8 @@ sealed interface ArtistListContent {
         // повторы между страницами отбрасываются.
         val nextOffset: Int,
         val nextPage: NextPageStatus = NextPageStatus.Idle,
+        // Хоть одна страница взята из сохранённого: сети не было.
+        val offline: Boolean = false,
     ) : ArtistListContent {
         val hasMore: Boolean get() = nextOffset < total
     }

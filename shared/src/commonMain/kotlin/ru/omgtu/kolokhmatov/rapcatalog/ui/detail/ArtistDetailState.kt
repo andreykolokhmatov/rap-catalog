@@ -13,5 +13,10 @@ sealed interface ArtistDetailState {
     data class Error(val reason: ErrorReason) : ArtistDetailState
 
     // Связанные артисты — в artist.related, они приходят тем же запросом.
-    data class Loaded(val artist: Artist) : ArtistDetailState
+    // offline — сети не было, карточка сохранена в прошлый раз.
+    data class Loaded(
+        val artist: Artist,
+        val favorite: Boolean = false,
+        val offline: Boolean = false,
+    ) : ArtistDetailState
 }
